@@ -1,0 +1,39 @@
+
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: pipeline
+  namespace: venkatapavanmareedu-dev
+spec:
+  params:
+    - name: github-url
+      type: string
+
+    - name: revision
+      type: string
+      default: main
+
+  workspaces:
+    - name: shared-data
+
+  tasks:
+    - name: clone-repo
+      taskRef:
+        name: git-clone
+      params:
+        - name: github-url
+          value: $(params.github-url)
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: shared-data
+          workspace: shared-data
+
+    - name: build-task
+      runAfter:
+        - clone-repo
+      taskRef:
+        name: build-task
+      workspaces:
+        - name: shared-data
+          workspace: shared-data
