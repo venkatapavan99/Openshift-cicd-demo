@@ -1,0 +1,24 @@
+
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: build-task
+  namespace: venkatapavanmareedu-dev
+spec:
+  workspaces:
+    - name: shared-data
+
+  steps:
+    - name: build
+      image: docker.io/library/maven:3.9.9-eclipse-temurin-17
+      workingDir: $(workspaces.shared-data.path)/app
+      env:
+        - name: HOME
+          value: /tmp
+      script: |
+        #!/bin/sh
+        set -eu
+
+        mvn -B -Dmaven.repo.local=/tmp/.m2/repository clean package
+
+        ls -lrt target/

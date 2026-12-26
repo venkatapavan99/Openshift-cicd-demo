@@ -1,0 +1,36 @@
+
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: git-clone
+  namespace: venkatapavanmareedu-dev
+spec:
+  params:
+    - name: github-url
+      type: string
+
+    - name: revision
+      type: string
+      default: main
+
+  workspaces:
+    - name: shared-data
+
+  steps:
+    - name: clone-repo
+      image: docker.io/alpine/git:latest
+      workingDir: $(workspaces.shared-data.path)
+      env:
+        - name: HOME
+          value: /tmp
+        - name: GITHUB_URL
+          value: $(params.github-url)
+        - name: REVISION
+          value: $(params.revision)
+      script: |
+        #!/bin/sh
+        set -eu
+
+        git clone --branch "$REVISION" "$GITHUB_URL" app
+
+        ls -lrt app
